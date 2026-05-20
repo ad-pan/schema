@@ -30,6 +30,12 @@ union TemplateVariableType {
   Asset: "ASSET",
 }
 
+@doc("A single selectable option for a LIST (or constrained URL) TemplateVariable. The user-facing `label` may differ from the macro substitution `value`.")
+model Choice {
+  label: string;
+  value: string;
+}
+
 @doc("A single variable slot in a CreativeTemplate. NativeStyles bind values for these at render time.")
 model TemplateVariable {
   name: string;
@@ -37,6 +43,12 @@ model TemplateVariable {
   required?: boolean = false;
   description?: string | null;
   default?: string | null;
+
+  @doc("Structured dropdown options for LIST (and occasionally URL) variants. Absent for STRING/ASSET; absent for admin-authored LIST variables that have no upstream choices.")
+  choices?: Choice[];
+
+  @doc("If true, free-form input is accepted alongside the listed choices. GAM only exposes this on list/url variants.")
+  allow_other_choice?: boolean = false;
 }
 
 @doc("A GAM CreativeTemplate. Templates with `native_eligible: true` are bindable by NativeStyles.")

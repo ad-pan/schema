@@ -100,6 +100,11 @@ const VARIANT_TYPE_BY_KEY = {
   longVariable: "STRING",
 };
 
+// Subset of variants that expose a structured `choices` array + the
+// `allowOtherChoice` flag on the REST oneof. Matches gampan's
+// `_VARIANTS_WITH_CHOICES` in rest.py.
+const VARIANTS_WITH_CHOICES = new Set(["listStringVariable", "urlVariable"]);
+
 class DriftError extends Error {
   constructor(msg, ctx) { super(msg); this.ctx = ctx; }
 }
@@ -130,6 +135,18 @@ const transformVariable = (v, ctName) => {
   const out = { name, type, required: !!v.required };
   if (desc !== undefined) out.description = desc;
   if (def !== undefined) out.default = def;
+  // For list/url variants, surface structured choices + the allow-other flag.
+  // Other variants (string/asset/long) leave both fields absent — matches
+  // gampan's `_var_to_dict` behaviour (None → exclude_none drops the key).
+  if (VARIANTS_WITH_CHOICES.has(variantKey) && variant && typeof variant === "object") {
+    const rawChoices = Array.isArray(variant.choices) ? variant.choices : [];
+    const extracted = rawChoices.map((c) => ({
+      label: String(c?.label ?? ""),
+      value: String(c?.value ?? ""),
+    }));
+    if (extracted.length > 0) out.choices = extracted;
+    out.allow_other_choice = !!variant.allowOtherChoice;
+  }
   return out;
 };
 
