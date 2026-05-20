@@ -1,0 +1,47 @@
+spec/gam/creative-template.tsp
+  714fd387df907bcc 33-38,46-51
+test/validate-gampan-cassettes.mjs
+  714fd387df907bcc 103-107,135,138-149
+---
+{
+  "schema_version": "zax-attestation/1.1.0",
+  "base_commit_sha": "f0d2d23015aebb3be07937e919072f21ff90bd5d",
+  "prompts": {
+    "714fd387df907bcc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "103c0d14-5580-4ef3-b178-719d137f0e4b",
+        "model": "claude-opus-4-7"
+      },
+      "skills": [
+        {
+          "id": "superpowers:dispatching-parallel-agents",
+          "ts": "2026-05-19T09:32:14.665Z"
+        }
+      ],
+      "tool_counts": {
+        "Bash": 470,
+        "Read": 73,
+        "ToolSearch": 4,
+        "EnterWorktree": 1,
+        "TaskCreate": 24,
+        "TaskUpdate": 40,
+        "Edit": 220,
+        "Write": 52,
+        "Skill": 1,
+        "Agent": 11,
+        "WebSearch": 4,
+        "WebFetch": 5,
+        "AskUserQuestion": 1,
+        "mcp__plugin_playwright_playwright__browser_navigate": 11,
+        "mcp__plugin_playwright_playwright__browser_console_messages": 1,
+        "mcp__plugin_playwright_playwright__browser_take_screenshot": 11,
+        "mcp__plugin_playwright_playwright__browser_close": 1,
+        "mcp__plugin_playwright_playwright__browser_evaluate": 1
+      },
+      "total_additions": 51,
+      "total_deletions": 0,
+      "overriden_lines": 0
+    }
+  }
+}
