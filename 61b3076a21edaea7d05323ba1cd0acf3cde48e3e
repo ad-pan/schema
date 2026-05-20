@@ -1,0 +1,59 @@
+spec/main.tsp
+  714fd387df907bcc 1-5
+spec/core/resource.tsp
+  714fd387df907bcc 1-26
+spec/gam/native-style.tsp
+  714fd387df907bcc 1-55
+spec/gam/creative-template.tsp
+  714fd387df907bcc 1-69
+spec/presentation/stories.tsp
+  714fd387df907bcc 1-23
+test/validate-gam-fixtures.mjs
+  714fd387df907bcc 1-71
+tspconfig.yaml
+  714fd387df907bcc 1-7
+README.md
+  714fd387df907bcc 1-79
+---
+{
+  "schema_version": "zax-attestation/1.1.0",
+  "base_commit_sha": "61b3076a21edaea7d05323ba1cd0acf3cde48e3e",
+  "prompts": {
+    "714fd387df907bcc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "103c0d14-5580-4ef3-b178-719d137f0e4b",
+        "model": "claude-opus-4-7"
+      },
+      "skills": [
+        {
+          "id": "superpowers:dispatching-parallel-agents",
+          "ts": "2026-05-19T09:32:14.665Z"
+        }
+      ],
+      "tool_counts": {
+        "Bash": 427,
+        "Read": 55,
+        "ToolSearch": 4,
+        "EnterWorktree": 1,
+        "TaskCreate": 23,
+        "TaskUpdate": 38,
+        "Edit": 203,
+        "Write": 50,
+        "Skill": 1,
+        "Agent": 7,
+        "WebSearch": 4,
+        "WebFetch": 5,
+        "AskUserQuestion": 1,
+        "mcp__plugin_playwright_playwright__browser_navigate": 5,
+        "mcp__plugin_playwright_playwright__browser_console_messages": 1,
+        "mcp__plugin_playwright_playwright__browser_take_screenshot": 5,
+        "mcp__plugin_playwright_playwright__browser_close": 1,
+        "mcp__plugin_playwright_playwright__browser_evaluate": 1
+      },
+      "total_additions": 396,
+      "total_deletions": 0,
+      "overriden_lines": 0
+    }
+  }
+}
