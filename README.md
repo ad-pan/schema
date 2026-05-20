@@ -32,9 +32,45 @@ namespace. The `Provider` union in `core/resource.tsp` adds the new value.
 
 ```bash
 npm install
-npm run build      # emits tsp-output/json-schema/*.json
-npm test           # validates real gampan-imported YAML against the schema
+npm run build           # emits tsp-output/json-schema/*.json
+npm test                # validates a local gampan-imported workspace against the schema
+npm run test:contract   # validates raw GAM API payloads from gampan's VCR cassettes
 ```
+
+## Drift protection: the contract test
+
+`npm test` is a dev-shortcut — it points at a developer's local gampan
+workspace (off-repo) and just checks that gampan's *current* output still
+matches the schema. That catches gampan-side drift but says nothing about
+whether the underlying GAM API has changed.
+
+`npm run test:contract` is the real protection. It reads gampan's VCR
+cassettes (`<gampan-repo>/tests/integration/cassettes/*.yaml`) — these
+record actual Google Ad Manager HTTP responses — extracts each
+`CreativeTemplate` payload, runs it through a JS port of gampan's
+on-disk transform, and validates against `CreativeTemplate.json`.
+
+The test expects the gampan repo to be a sibling checkout at `../gampan`;
+override with `node test/validate-gampan-cassettes.mjs /path/to/gampan`.
+
+What it catches:
+- **GAM API drift** — new enum values, new template-variable variants,
+  renamed fields. The transform either fails loudly (`DriftError`) or
+  schema validation reports the diff.
+- **Schema regression** — a schema change that breaks a real cassette
+  payload.
+
+What it does *not* catch yet:
+- **NativeStyle** — gampan's current cassettes only contain an empty SOAP
+  `getNativeStylesByStatement` response, so there's no payload to
+  validate. When a real cassette lands, extend the test with SOAP-XML
+  extraction.
+- **Gampan-side transform drift** — if gampan changes its writer
+  (`core/fs/writer.py`) or `from_remote`, the JS port here can fall out
+  of sync. The transform is small and explicitly commented; treat it as
+  a sibling spec that needs manual review when gampan touches its models.
+  Later we'll move cassettes (or a derived fixture pack) into a published
+  package so the contract test runs in CI without a sibling-repo checkout.
 
 ## Consumer integration sketch
 

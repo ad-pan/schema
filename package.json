@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "tsp compile spec",
-    "test": "node test/validate-gam-fixtures.mjs"
+    "test": "node test/validate-gam-fixtures.mjs",
+    "test:contract": "node test/validate-gampan-cassettes.mjs"
   },
   "files": [
     "spec/",
