@@ -22,12 +22,13 @@ union CreativeTemplateStatus {
   Deleted: "DELETED",
 }
 
-@doc("Variable type — what GAM accepts as the macro substitution payload.")
+@doc("Variable type — what GAM accepts as the macro substitution payload. Mirrors the 5 oneof variants on GAM's CreativeTemplateVariable (stringVariable, urlVariable, listStringVariable, assetVariable, longVariable).")
 union TemplateVariableType {
   String: "STRING",
   Url: "URL",
   List: "LIST",
   Asset: "ASSET",
+  Number: "NUMBER",
 }
 
 @doc("A single selectable option for a LIST (or constrained URL) TemplateVariable. The user-facing `label` may differ from the macro substitution `value`.")
@@ -49,6 +50,9 @@ model TemplateVariable {
 
   @doc("If true, free-form input is accepted alongside the listed choices. GAM only exposes this on list/url variants.")
   allow_other_choice?: boolean = false;
+
+  @doc("Allowed asset MIME types for ASSET variables. Mirrors `assetVariable.mimeTypes` on the GAM REST CreativeTemplateVariable. Values are GAM's enum names — `JPG`, `PNG`, `GIF` — NOT MIME strings (`image/jpeg` etc.). Absent or empty array means GAM imposes no restriction. Absent entirely on non-ASSET variants.")
+  mime_types?: string[];
 }
 
 @doc("A GAM CreativeTemplate. Templates with `native_eligible: true` are bindable by NativeStyles.")

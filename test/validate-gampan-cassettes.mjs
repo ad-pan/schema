@@ -90,20 +90,30 @@ const restCreativeTemplatePayloads = (cassette) => {
 const CT_TYPE_BY_INT = { 0: "CUSTOM", 1: "STANDARD", 2: "CUSTOM" };          // 0=UNSPECIFIED → fallback CUSTOM
 const CT_STATUS_BY_INT = { 0: "ACTIVE", 1: "ACTIVE", 2: "DELETED", 3: "INACTIVE" }; // 0=UNSPECIFIED → fallback ACTIVE
 
-// Variant keys map to our flat TemplateVariable.type. `longVariable` falls
-// back to STRING (no LONG in our v0.1 model; matches rest.py).
+// Variant keys map to our flat TemplateVariable.type. We model all 5 GAM
+// CreativeTemplateVariable oneof subtypes (string/url/list/asset/long).
+// `longVariable` maps to NUMBER (added alongside this schema update; the
+// older STRING fallback in gampan/rest.py is being deprecated).
 const VARIANT_TYPE_BY_KEY = {
   stringVariable: "STRING",
   urlVariable: "URL",
   listStringVariable: "LIST",
   assetVariable: "ASSET",
-  longVariable: "STRING",
+  longVariable: "NUMBER",
 };
 
 // Subset of variants that expose a structured `choices` array + the
 // `allowOtherChoice` flag on the REST oneof. Matches gampan's
 // `_VARIANTS_WITH_CHOICES` in rest.py.
 const VARIANTS_WITH_CHOICES = new Set(["listStringVariable", "urlVariable"]);
+
+// GAM REST sends `assetVariable.mimeTypes` as int-encoded enum values
+// (per `enum-encoding=int` query param). Mapping mirrors the proto enum
+// `CreativeTemplateVariable.AssetCreativeTemplateVariable.MimeType` in
+// google-ads-admanager v0.9. We surface the enum *names* in the on-disk
+// shape so downstream consumers don't have to know the int encoding;
+// this matches the convention used for CreativeTemplateType/Status.
+const MIME_TYPE_BY_INT = { 0: "MIME_TYPE_UNSPECIFIED", 1: "JPG", 2: "PNG", 3: "GIF" };
 
 class DriftError extends Error {
   constructor(msg, ctx) { super(msg); this.ctx = ctx; }
@@ -146,6 +156,32 @@ const transformVariable = (v, ctName) => {
     }));
     if (extracted.length > 0) out.choices = extracted;
     out.allow_other_choice = !!variant.allowOtherChoice;
+  }
+  // For asset variants, surface allowed MIME types (decoded from GAM's
+  // int-encoded enum) when GAM actually constrains them. Empty array means
+  // "no restriction" per the proto comment ("If unspecified, all MIME types
+  // are allowed.") — we drop the key in that case rather than emit `[]` so
+  // the absence is unambiguous in the on-disk YAML.
+  if (variantKey === "assetVariable" && variant && typeof variant === "object") {
+    const rawMime = Array.isArray(variant.mimeTypes) ? variant.mimeTypes : [];
+    if (rawMime.length > 0) {
+      const decoded = rawMime.map((m) => {
+        if (typeof m === "number") {
+          const name = MIME_TYPE_BY_INT[m];
+          if (name === undefined) {
+            throw new DriftError(
+              `unknown assetVariable.mimeTypes enum int ${m} in template ${ctName}`,
+              { template: ctName, variable: v },
+            );
+          }
+          return name;
+        }
+        // Defensive: GAM may switch to string-encoded enums for callers that
+        // don't set enum-encoding=int. Accept those passthrough.
+        return String(m);
+      });
+      out.mime_types = decoded;
+    }
   }
   return out;
 };
@@ -201,6 +237,10 @@ console.log(`Schema dir:    ${schemaDir}`);
 console.log(`Cassettes:     ${cassettes.length} file(s)`);
 
 let ctTotal = 0, ctOk = 0, ctFail = 0;
+// Coverage counters: surface how often the new variant shapes appear in
+// real cassettes so additions to the schema are observable in the report.
+let numberVarCount = 0;
+let assetWithMimeCount = 0;
 const drift = [];
 const failures = [];
 
@@ -223,6 +263,12 @@ for (const file of cassettes) {
       drift.push({ file, name: ct.displayName ?? ct.name, error: e.message, ctx: e.ctx });
       console.error(`  ✗ transform drift on "${ct.displayName ?? ct.name}": ${e.message}`);
       continue;
+    }
+    for (const v of transformed.variables ?? []) {
+      if (v.type === "NUMBER") numberVarCount++;
+      if (v.type === "ASSET" && Array.isArray(v.mime_types) && v.mime_types.length > 0) {
+        assetWithMimeCount++;
+      }
     }
     if (validateCT(transformed)) { ctOk++; continue; }
     ctFail++;
@@ -265,6 +311,8 @@ let nsNote = "";
 // ── Report ─────────────────────────────────────────────────────────────────
 console.log("");
 console.log(`CreativeTemplate: ${ctOk}/${ctTotal} pass${ctFail ? ` (${ctFail} fail)` : ""}`);
+console.log(`  NUMBER variables captured:     ${numberVarCount}`);
+console.log(`  ASSET vars w/ mime_types:      ${assetWithMimeCount}`);
 console.log(nsNote);
 
 if (drift.length > 0) {
