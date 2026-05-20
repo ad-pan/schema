@@ -1,0 +1,23 @@
+{
+  "name": "@ad-pan/schema",
+  "version": "0.0.0",
+  "description": "Cross-language schema for ad-pan resources (GAM today, multi-network ready). TypeSpec source of truth; JSON Schema emitted for Python/TS consumers.",
+  "type": "module",
+  "scripts": {
+    "build": "tsp compile spec",
+    "test": "node test/validate-gam-fixtures.mjs"
+  },
+  "files": [
+    "spec/",
+    "tsp-output/"
+  ],
+  "dependencies": {
+    "@typespec/compiler": "latest",
+    "@typespec/json-schema": "latest"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "yaml": "^2.9.0"
+  }
+}

@@ -1,0 +1,6 @@
+emit:
+  - "@typespec/json-schema"
+options:
+  "@typespec/json-schema":
+    emitter-output-dir: "{cwd}/tsp-output/json-schema"
+    file-type: json
